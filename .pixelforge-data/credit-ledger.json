@@ -1,0 +1,119 @@
+{
+  "plans": {
+    "FREE": {
+      "id": "FREE",
+      "name": "Free",
+      "tagline": "Evaluate screenshot-to-code fidelity on personal experiments.",
+      "monthlyPriceUsd": 0,
+      "monthlyCredits": 10,
+      "maxProjects": 2,
+      "maxTeamSeats": 1,
+      "allowedFrameworks": [
+        "react-tailwind-ts",
+        "html-tailwind",
+        "react-css-ts"
+      ],
+      "allowMultiScreenshot": false,
+      "allowAiEditor": true,
+      "allowAccuracyAnalyzer": false,
+      "allowTeamWorkspace": false,
+      "updatedAt": "2026-11-20T02:32:50.377Z"
+    },
+    "STARTER": {
+      "id": "STARTER",
+      "name": "Starter",
+      "tagline": "For solo builders shipping responsive marketing pages and web apps.",
+      "monthlyPriceUsd": 19,
+      "monthlyCredits": 100,
+      "maxProjects": 20,
+      "maxTeamSeats": 1,
+      "allowedFrameworks": [
+        "react-tailwind-ts",
+        "react-css-ts",
+        "html-tailwind",
+        "nextjs-app-router",
+        "vue-tailwind",
+        "bootstrap-html"
+      ],
+      "allowMultiScreenshot": true,
+      "allowAiEditor": true,
+      "allowAccuracyAnalyzer": true,
+      "allowTeamWorkspace": false,
+      "updatedAt": "2026-11-20T02:32:50.377Z"
+    },
+    "PRO": {
+      "id": "PRO",
+      "name": "Pro",
+      "tagline": "Full multi-framework output with unlimited fair-use projects and accuracy analysis.",
+      "monthlyPriceUsd": 49,
+      "monthlyCredits": 500,
+      "maxProjects": null,
+      "maxTeamSeats": 3,
+      "allowedFrameworks": [
+        "react-tailwind-ts",
+        "react-css-ts",
+        "html-tailwind",
+        "nextjs-app-router",
+        "vue-tailwind",
+        "bootstrap-html"
+      ],
+      "allowMultiScreenshot": true,
+      "allowAiEditor": true,
+      "allowAccuracyAnalyzer": true,
+      "allowTeamWorkspace": false,
+      "updatedAt": "2026-11-20T02:32:50.377Z"
+    },
+    "BUSINESS": {
+      "id": "BUSINESS",
+      "name": "Business",
+      "tagline": "High-volume credit pools and shared team workspace capacity for agencies.",
+      "monthlyPriceUsd": 149,
+      "monthlyCredits": 2000,
+      "maxProjects": null,
+      "maxTeamSeats": 15,
+      "allowedFrameworks": [
+        "react-tailwind-ts",
+        "react-css-ts",
+        "html-tailwind",
+        "nextjs-app-router",
+        "vue-tailwind",
+        "bootstrap-html"
+      ],
+      "allowMultiScreenshot": true,
+      "allowAiEditor": true,
+      "allowAccuracyAnalyzer": true,
+      "allowTeamWorkspace": true,
+      "updatedAt": "2026-11-20T02:32:50.377Z"
+    }
+  },
+  "users": {
+    "qa_test_uid_temp": {
+      "uid": "qa_test_uid_temp",
+      "email": "qa@example.com",
+      "displayName": "QA User",
+      "role": "USER",
+      "planId": "FREE",
+      "creditsBalance": 10,
+      "creditsUsedThisPeriod": 0,
+      "suspended": false,
+      "createdAt": "2026-11-20T02:32:50.378Z",
+      "updatedAt": "2026-11-20T02:32:50.378Z",
+      "lastActiveAt": "2026-11-20T02:33:32.752Z"
+    }
+  },
+  "subscriptions": {
+    "qa_test_uid_temp": {
+      "id": "sub_qa_test_uid_temp",
+      "userId": "qa_test_uid_temp",
+      "planId": "FREE",
+      "status": "ACTIVE",
+      "billingConfigured": false,
+      "periodStart": "2026-11-20T02:32:50.378Z",
+      "periodEnd": "2026-12-20T02:32:50.378Z",
+      "createdAt": "2026-11-20T02:32:50.378Z",
+      "updatedAt": "2026-11-20T02:32:50.378Z"
+    }
+  },
+  "transactions": [],
+  "processedIdempotencyKeys": []
+}

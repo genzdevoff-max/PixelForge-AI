@@ -1,0 +1,484 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Primitives
+    // =========================================================================
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'genzdevoff@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val == request.time;
+    }
+
+    function isValidPlanId(val) {
+      return val is string && val in ['FREE', 'STARTER', 'PRO', 'BUSINESS'];
+    }
+
+    function ownsProject(projectId) {
+      return isValidId(projectId) &&
+        exists(/databases/$(database)/documents/projects/$(projectId)) &&
+        get(/databases/$(database)/documents/projects/$(projectId)).data.userId == request.auth.uid;
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+
+    function isValidUser(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'role', 'planId',
+          'creditsBalance', 'creditsUsedThisPeriod', 'suspended',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoUrl', 'role', 'planId',
+          'creditsBalance', 'creditsUsedThisPeriod', 'suspended',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isValidOptionalString(data, 'photoUrl', 512) &&
+        data.role is string && data.role in ['USER', 'ADMIN'] &&
+        isValidPlanId(data.planId) &&
+        data.creditsBalance is number && data.creditsBalance >= 0 && data.creditsBalance <= 10000000 &&
+        data.creditsUsedThisPeriod is number && data.creditsUsedThisPeriod >= 0 && data.creditsUsedThisPeriod <= 10000000 &&
+        data.suspended is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, projectId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'name', 'slug', 'frameworkId', 'viewportId',
+          'status', 'fileCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'name', 'slug', 'frameworkId', 'viewportId',
+          'status', 'sourceAssetId', 'thumbnailUrl', 'fileCount', 'pageCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == projectId &&
+        isValidId(data.userId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160 &&
+        data.frameworkId is string && data.frameworkId.size() >= 1 && data.frameworkId.size() <= 64 &&
+        data.viewportId is string && data.viewportId.size() >= 1 && data.viewportId.size() <= 64 &&
+        data.status is string && data.status in ['DRAFT', 'GENERATING', 'READY', 'FAILED'] &&
+        isValidOptionalString(data, 'sourceAssetId', 128) &&
+        isValidOptionalString(data, 'thumbnailUrl', 1024) &&
+        data.fileCount is number && data.fileCount >= 0 && data.fileCount <= 500 &&
+        (!('pageCount' in data) || (data.pageCount is number && data.pageCount >= 1 && data.pageCount <= 50)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProjectFile(data, fileId) {
+      return data.keys().hasAll([
+          'id', 'projectId', 'userId', 'path', 'language', 'kind',
+          'content', 'sizeBytes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'projectId', 'userId', 'path', 'language', 'kind',
+          'content', 'sizeBytes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == fileId &&
+        isValidId(data.projectId) &&
+        isValidId(data.userId) &&
+        data.path is string && data.path.size() >= 1 && data.path.size() <= 260 &&
+        data.language is string && data.language.size() >= 1 && data.language.size() <= 32 &&
+        data.kind is string && data.kind.size() >= 1 && data.kind.size() <= 32 &&
+        data.content is string && data.content.size() <= 262144 &&
+        data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 524288 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDesignAsset(data, assetId) {
+      return data.keys().hasAll([
+          'id', 'projectId', 'userId', 'role', 'fileName', 'mimeType',
+          'sizeBytes', 'storagePath', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'projectId', 'userId', 'role', 'fileName', 'mimeType',
+          'sizeBytes', 'widthPx', 'heightPx', 'storagePath', 'downloadUrl',
+          'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == assetId &&
+        isValidId(data.projectId) &&
+        isValidId(data.userId) &&
+        data.role is string && data.role in ['SOURCE_SCREENSHOT', 'PAGE_SCREENSHOT', 'EXTRACTED_ASSET'] &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200 &&
+        data.mimeType is string && data.mimeType in ['image/png', 'image/jpeg', 'image/webp'] &&
+        data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 26214400 &&
+        (!('widthPx' in data) || (data.widthPx is number && data.widthPx >= 1 && data.widthPx <= 16384)) &&
+        (!('heightPx' in data) || (data.heightPx is number && data.heightPx >= 1 && data.heightPx <= 16384)) &&
+        data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 512 &&
+        (!('downloadUrl' in data) || (
+          data.downloadUrl is string &&
+          data.downloadUrl.size() <= 1024 &&
+          !data.downloadUrl.matches('^data:.*')
+        )) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGenerationHistory(data, jobId) {
+      return data.keys().hasAll([
+          'id', 'projectId', 'userId', 'kind', 'status',
+          'frameworkId', 'creditsConsumed', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'projectId', 'userId', 'kind', 'status',
+          'frameworkId', 'model', 'creditsConsumed', 'estimatedCostUsd',
+          'errorMessage', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == jobId &&
+        isValidId(data.projectId) &&
+        isValidId(data.userId) &&
+        data.kind is string && data.kind in ['DESIGN_ANALYSIS', 'CODE_GENERATION', 'CODE_REPAIR', 'AI_EDIT', 'ACCURACY_IMPROVEMENT'] &&
+        data.status is string && data.status in ['QUEUED', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED'] &&
+        data.frameworkId is string && data.frameworkId.size() >= 1 && data.frameworkId.size() <= 64 &&
+        isValidOptionalString(data, 'model', 64) &&
+        data.creditsConsumed is number && data.creditsConsumed >= 0 && data.creditsConsumed <= 1000 &&
+        (!('estimatedCostUsd' in data) || (data.estimatedCostUsd is number && data.estimatedCostUsd >= 0 && data.estimatedCostUsd <= 1000)) &&
+        isValidOptionalString(data, 'errorMessage', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubscription(data, subscriptionId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'planId', 'status', 'billingConfigured', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'planId', 'status', 'billingConfigured',
+          'periodStart', 'periodEnd', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == subscriptionId &&
+        isValidId(data.userId) &&
+        isValidPlanId(data.planId) &&
+        data.status is string && data.status in ['ACTIVE', 'PAST_DUE', 'CANCELED'] &&
+        data.billingConfigured is bool &&
+        (!('periodStart' in data) || data.periodStart is timestamp) &&
+        (!('periodEnd' in data) || data.periodEnd is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUsageRecord(data, recordId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'idempotencyKey', 'eventType',
+          'promptTokens', 'outputTokens', 'totalTokens',
+          'estimatedCostUsd', 'creditsConsumed', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'projectId', 'jobId', 'idempotencyKey',
+          'eventType', 'model', 'promptTokens', 'outputTokens',
+          'thoughtTokens', 'totalTokens', 'estimatedCostUsd',
+          'creditsConsumed', 'balanceAfter', 'frameworkId', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == recordId &&
+        isValidId(data.userId) &&
+        isValidOptionalString(data, 'projectId', 128) &&
+        isValidOptionalString(data, 'jobId', 128) &&
+        data.idempotencyKey is string && data.idempotencyKey.size() >= 1 && data.idempotencyKey.size() <= 160 &&
+        data.eventType is string && data.eventType.size() >= 1 && data.eventType.size() <= 64 &&
+        isValidOptionalString(data, 'model', 64) &&
+        data.promptTokens is number && data.promptTokens >= 0 &&
+        data.outputTokens is number && data.outputTokens >= 0 &&
+        (!('thoughtTokens' in data) || (data.thoughtTokens is number && data.thoughtTokens >= 0)) &&
+        data.totalTokens is number && data.totalTokens >= 0 &&
+        data.estimatedCostUsd is number && data.estimatedCostUsd >= 0 &&
+        data.creditsConsumed is number && data.creditsConsumed >= 0 && data.creditsConsumed <= 1000 &&
+        (!('balanceAfter' in data) || (data.balanceAfter is number && data.balanceAfter >= 0)) &&
+        isValidOptionalString(data, 'frameworkId', 64) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPlanConfig(data, planId) {
+      return data.keys().hasAll([
+          'id', 'name', 'monthlyPriceUsd', 'monthlyCredits',
+          'allowMultiScreenshot', 'allowAiEditor', 'allowAccuracyAnalyzer',
+          'allowTeamWorkspace', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'monthlyPriceUsd', 'monthlyCredits', 'maxProjects',
+          'allowedFrameworks', 'allowMultiScreenshot', 'allowAiEditor',
+          'allowAccuracyAnalyzer', 'allowTeamWorkspace', 'updatedAt'
+        ]) &&
+        isValidPlanId(data.id) &&
+        data.id == planId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
+        data.monthlyPriceUsd is number && data.monthlyPriceUsd >= 0 && data.monthlyPriceUsd <= 100000 &&
+        data.monthlyCredits is number && data.monthlyCredits >= 0 && data.monthlyCredits <= 1000000 &&
+        (!('maxProjects' in data) || data.maxProjects == null || (data.maxProjects is number && data.maxProjects >= 1 && data.maxProjects <= 100000)) &&
+        (!('allowedFrameworks' in data) || (
+          data.allowedFrameworks is list &&
+          data.allowedFrameworks.size() <= 20 &&
+          (data.allowedFrameworks.size() == 0 || data.allowedFrameworks[0] is string)
+        )) &&
+        data.allowMultiScreenshot is bool &&
+        data.allowAiEditor is bool &&
+        data.allowAccuracyAnalyzer is bool &&
+        data.allowTeamWorkspace is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collections
+    // =========================================================================
+
+    // Health check test document (used by startup testConnection)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // Admin registry (admin-only)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // Configurable plan limits (authenticated read, admin-only write)
+    match /plans/{planId} {
+      allow get: if isValidPlanId(planId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update: if isValidPlanId(planId) &&
+        isAdmin() &&
+        isValidPlanConfig(incoming(), planId) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if false;
+    }
+
+    // Users (PII isolated to owner or admin; role/plan/credits protected from self-escalation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) &&
+        isSignedIn() &&
+        isValidUser(incoming(), userId) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().role == 'USER' &&
+            incoming().planId == 'FREE' &&
+            incoming().creditsBalance == 10 &&
+            incoming().creditsUsedThisPeriod == 0 &&
+            incoming().suspended == false
+          )
+        );
+      allow update: if isValidId(userId) &&
+        isSignedIn() &&
+        isValidUser(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) && (
+          isAdmin() || (
+            isOwner(userId) &&
+            existing().suspended == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(projectId) &&
+        isSignedIn() &&
+        isValidProject(incoming(), projectId) &&
+        incoming().userId == request.auth.uid &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(projectId) &&
+        isSignedIn() &&
+        isValidProject(incoming(), projectId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) && (
+          isAdmin() || (
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'slug', 'frameworkId', 'viewportId', 'status',
+              'sourceAssetId', 'thumbnailUrl', 'fileCount', 'pageCount', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(projectId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Project Files
+    match /project_files/{fileId} {
+      allow get: if isValidId(fileId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(fileId) &&
+        isSignedIn() &&
+        isValidProjectFile(incoming(), fileId) &&
+        incoming().userId == request.auth.uid &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        ownsProject(incoming().projectId);
+      allow update: if isValidId(fileId) &&
+        isSignedIn() &&
+        isValidProjectFile(incoming(), fileId) &&
+        incoming().id == existing().id &&
+        incoming().projectId == existing().projectId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) && (
+          isAdmin() || (
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'path', 'language', 'kind', 'content', 'sizeBytes', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(fileId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Design Assets (Storage URLs/paths only — never raw images)
+    match /design_assets/{assetId} {
+      allow get: if isValidId(assetId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(assetId) &&
+        isSignedIn() &&
+        isValidDesignAsset(incoming(), assetId) &&
+        incoming().userId == request.auth.uid &&
+        isValidTimestamp(incoming().createdAt) &&
+        ownsProject(incoming().projectId);
+      allow update: if isValidId(assetId) &&
+        isSignedIn() &&
+        isValidDesignAsset(incoming(), assetId) &&
+        incoming().id == existing().id &&
+        incoming().projectId == existing().projectId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() || (
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['downloadUrl', 'widthPx', 'heightPx'])
+          )
+        );
+      allow delete: if isValidId(assetId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Generation History (Terminal state locked once COMPLETED / FAILED / CANCELLED)
+    match /generation_history/{jobId} {
+      allow get: if isValidId(jobId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(jobId) &&
+        isSignedIn() &&
+        isValidGenerationHistory(incoming(), jobId) &&
+        incoming().userId == request.auth.uid &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        ownsProject(incoming().projectId);
+      allow update: if isValidId(jobId) &&
+        isSignedIn() &&
+        isValidGenerationHistory(incoming(), jobId) &&
+        incoming().id == existing().id &&
+        incoming().projectId == existing().projectId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) && (
+          isAdmin() || (
+            existing().userId == request.auth.uid &&
+            !(existing().status in ['COMPLETED', 'FAILED', 'CANCELLED']) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'model', 'creditsConsumed', 'estimatedCostUsd', 'errorMessage', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(jobId) && isAdmin();
+    }
+
+    // Subscriptions (owner read; user can bootstrap FREE subscription; admin manages upgrades)
+    match /subscriptions/{subscriptionId} {
+      allow get: if isValidId(subscriptionId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(subscriptionId) &&
+        isSignedIn() &&
+        isValidSubscription(incoming(), subscriptionId) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) && (
+          isAdmin() || (
+            incoming().userId == request.auth.uid &&
+            incoming().planId == 'FREE' &&
+            incoming().status == 'ACTIVE' &&
+            incoming().billingConfigured == false
+          )
+        );
+      allow update: if isValidId(subscriptionId) &&
+        isAdmin() &&
+        isValidSubscription(incoming(), subscriptionId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isValidId(subscriptionId) && isAdmin();
+    }
+
+    // Usage Records (append-only audit ledger; no update/delete by users)
+    match /usage_records/{recordId} {
+      allow get: if isValidId(recordId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(recordId) &&
+        isSignedIn() &&
+        isValidUsageRecord(incoming(), recordId) &&
+        incoming().userId == request.auth.uid &&
+        isValidTimestamp(incoming().createdAt);
+      allow update, delete: if isValidId(recordId) && isAdmin();
+    }
+  }
+}

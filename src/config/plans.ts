@@ -1,0 +1,123 @@
+import { Plan, PlanTier } from '../types';
+
+export const PLANS_CONFIG: Record<PlanTier, Plan> = {
+  [PlanTier.FREE]: {
+    id: PlanTier.FREE,
+    name: 'Free',
+    audience: 'For personal evaluation',
+    description: 'Explore screenshot-to-code workflows and inspect generated component output.',
+    monthlyPriceUsd: 0,
+    annualPriceUsd: 0,
+    highlighted: false,
+    limits: {
+      monthlyCredits: 25,
+      maxProjects: 3,
+      maxUploadSizeMb: 5,
+      maxFilesPerProject: 15,
+      maxTeamSeats: 1,
+      concurrentJobs: 1,
+      customDesignTokens: false,
+      priorityQueue: false,
+      githubExport: false,
+      apiAccess: false,
+    },
+    includedCapabilities: [
+      '25 generation credits per month',
+      'Up to 3 active projects',
+      'HTML + Tailwind and React exports',
+      'Standard desktop & mobile viewport previews',
+    ],
+  },
+  [PlanTier.STARTER]: {
+    id: PlanTier.STARTER,
+    name: 'Starter',
+    audience: 'For solo builders & freelancers',
+    description: 'Ship client landing pages and responsive prototypes faster with higher credit limits.',
+    monthlyPriceUsd: 24,
+    annualPriceUsd: 19,
+    highlighted: false,
+    limits: {
+      monthlyCredits: 200,
+      maxProjects: 20,
+      maxUploadSizeMb: 15,
+      maxFilesPerProject: 50,
+      maxTeamSeats: 1,
+      concurrentJobs: 2,
+      customDesignTokens: true,
+      priorityQueue: false,
+      githubExport: true,
+      apiAccess: false,
+    },
+    includedCapabilities: [
+      '200 generation credits per month',
+      'Up to 20 active projects',
+      'Custom design token extraction',
+      'GitHub repository export',
+    ],
+  },
+  [PlanTier.PRO]: {
+    id: PlanTier.PRO,
+    name: 'Pro',
+    audience: 'For product engineers & studios',
+    description: 'Full multi-framework generation, priority queueing, and multi-viewport synthesis.',
+    monthlyPriceUsd: 69,
+    annualPriceUsd: 55,
+    highlighted: true,
+    limits: {
+      monthlyCredits: 750,
+      maxProjects: 100,
+      maxUploadSizeMb: 25,
+      maxFilesPerProject: 150,
+      maxTeamSeats: 5,
+      concurrentJobs: 5,
+      customDesignTokens: true,
+      priorityQueue: true,
+      githubExport: true,
+      apiAccess: true,
+    },
+    includedCapabilities: [
+      '750 generation credits per month',
+      'Up to 100 active projects',
+      'Up to 5 team seats with shared workspace',
+      'Priority generation queue & REST API access',
+    ],
+  },
+  [PlanTier.BUSINESS]: {
+    id: PlanTier.BUSINESS,
+    name: 'Business',
+    audience: 'For engineering organizations',
+    description: 'High-volume generation throughput, unlimited projects, and dedicated workspace controls.',
+    monthlyPriceUsd: 199,
+    annualPriceUsd: 159,
+    highlighted: false,
+    limits: {
+      monthlyCredits: 3000,
+      maxProjects: null,
+      maxUploadSizeMb: 50,
+      maxFilesPerProject: 500,
+      maxTeamSeats: 25,
+      concurrentJobs: 15,
+      customDesignTokens: true,
+      priorityQueue: true,
+      githubExport: true,
+      apiAccess: true,
+    },
+    includedCapabilities: [
+      '3,000 generation credits per month',
+      'Unlimited active projects',
+      'Up to 25 team seats & role-based access',
+      'Highest concurrency & custom token presets',
+    ],
+  },
+};
+
+export const PLAN_LIST: Plan[] = [
+  PLANS_CONFIG[PlanTier.FREE],
+  PLANS_CONFIG[PlanTier.STARTER],
+  PLANS_CONFIG[PlanTier.PRO],
+  PLANS_CONFIG[PlanTier.BUSINESS],
+];
+
+export function getPlanConfig(tier: PlanTier): Plan {
+  return PLANS_CONFIG[tier];
+}

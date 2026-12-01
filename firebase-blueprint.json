@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated PixelForge AI user profile and credit metadata. PII isolated to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 512 },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "planId": { "type": "string", "enum": ["FREE", "STARTER", "PRO", "BUSINESS"] },
+        "creditsBalance": { "type": "number" },
+        "creditsUsedThisPeriod": { "type": "number" },
+        "suspended": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "planId", "creditsBalance", "creditsUsedThisPeriod", "suspended", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A screenshot-to-website project owned by a single user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "frameworkId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "viewportId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["DRAFT", "GENERATING", "READY", "FAILED"] },
+        "sourceAssetId": { "type": "string", "maxLength": 128 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1024 },
+        "fileCount": { "type": "number" },
+        "pageCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name", "slug", "frameworkId", "viewportId", "status", "fileCount", "createdAt", "updatedAt"]
+    },
+    "ProjectFile": {
+      "title": "ProjectFile",
+      "description": "A generated source code file belonging to a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "path": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "language": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "content": { "type": "string", "maxLength": 262144 },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "userId", "path", "language", "kind", "content", "sizeBytes", "createdAt", "updatedAt"]
+    },
+    "DesignAsset": {
+      "title": "DesignAsset",
+      "description": "Metadata and Firebase Storage reference (URL/path only, never raw image blobs) for uploaded screenshots and extracted assets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["SOURCE_SCREENSHOT", "PAGE_SCREENSHOT", "EXTRACTED_ASSET"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "enum": ["image/png", "image/jpeg", "image/webp"] },
+        "sizeBytes": { "type": "number" },
+        "widthPx": { "type": "number" },
+        "heightPx": { "type": "number" },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "downloadUrl": { "type": "string", "maxLength": 1024 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "userId", "role", "fileName", "mimeType", "sizeBytes", "storagePath", "createdAt"]
+    },
+    "GenerationHistory": {
+      "title": "GenerationHistory",
+      "description": "Audit trail of AI analysis, code generation, auto-repair, and accuracy refinement jobs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["DESIGN_ANALYSIS", "CODE_GENERATION", "CODE_REPAIR", "AI_EDIT", "ACCURACY_IMPROVEMENT"] },
+        "status": { "type": "string", "enum": ["QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED"] },
+        "frameworkId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "maxLength": 64 },
+        "creditsConsumed": { "type": "number" },
+        "estimatedCostUsd": { "type": "number" },
+        "errorMessage": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "userId", "kind", "status", "frameworkId", "creditsConsumed", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "User subscription tier and billing configuration status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "enum": ["FREE", "STARTER", "PRO", "BUSINESS"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAST_DUE", "CANCELED"] },
+        "billingConfigured": { "type": "boolean" },
+        "periodStart": { "type": "string", "format": "date-time" },
+        "periodEnd": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "planId", "status", "billingConfigured", "createdAt", "updatedAt"]
+    },
+    "UsageRecord": {
+      "title": "UsageRecord",
+      "description": "Immutable credit deduction and Gemini API token/cost ledger entry keyed by idempotencyKey.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "jobId": { "type": "string", "maxLength": 128 },
+        "idempotencyKey": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-:]+$" },
+        "eventType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "maxLength": 64 },
+        "promptTokens": { "type": "number" },
+        "outputTokens": { "type": "number" },
+        "thoughtTokens": { "type": "number" },
+        "totalTokens": { "type": "number" },
+        "estimatedCostUsd": { "type": "number" },
+        "creditsConsumed": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "frameworkId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "idempotencyKey", "eventType", "promptTokens", "outputTokens", "totalTokens", "estimatedCostUsd", "creditsConsumed", "createdAt"]
+    },
+    "PlanConfig": {
+      "title": "PlanConfig",
+      "description": "Configurable plan tier limits and feature gating flags managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["FREE", "STARTER", "PRO", "BUSINESS"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "monthlyPriceUsd": { "type": "number" },
+        "monthlyCredits": { "type": "number" },
+        "maxProjects": { "type": "number" },
+        "allowedFrameworks": { "type": "array" },
+        "allowMultiScreenshot": { "type": "boolean" },
+        "allowAiEditor": { "type": "boolean" },
+        "allowAccuracyAnalyzer": { "type": "boolean" },
+        "allowTeamWorkspace": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "monthlyPriceUsd", "monthlyCredits", "allowMultiScreenshot", "allowAiEditor", "allowAccuracyAnalyzer", "allowTeamWorkspace", "updatedAt"]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Trusted admin allowlist document checked by Firestore rules.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Per-user private profile and credit summary (PII isolated to owner or admin)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "User-owned screenshot-to-website projects."
+    },
+    "/project_files/{fileId}": {
+      "schema": { "$ref": "#/entities/ProjectFile" },
+      "description": "Generated code files linked to user projects."
+    },
+    "/design_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/DesignAsset" },
+      "description": "Storage path and download URL metadata for uploaded/cropped images."
+    },
+    "/generation_history/{jobId}": {
+      "schema": { "$ref": "#/entities/GenerationHistory" },
+      "description": "Generation job history per user and project."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Active plan tier and billing status per user."
+    },
+    "/usage_records/{recordId}": {
+      "schema": { "$ref": "#/entities/UsageRecord" },
+      "description": "Immutable AI token usage, estimated cost, and credit deduction records."
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/PlanConfig" },
+      "description": "Configurable plan quotas and feature flags (FREE, STARTER, PRO, BUSINESS)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Trusted admin registry."
+    }
+  }
+}

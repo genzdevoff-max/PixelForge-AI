@@ -1,0 +1,6 @@
+{
+  "name": "PixelForge AI",
+  "description": "AI SaaS platform that converts UI design screenshots into production-ready websites. Phase 0 project foundation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

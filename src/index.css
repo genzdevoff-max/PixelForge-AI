@@ -1,0 +1,265 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   PixelForge AI — Centralized Semantic Design Tokens
+   Default: Crisp Premium Light Theme (#FFFFFF / #F8FAFC / #0F172A / #2563EB)
+   Optional Dark Mode: Toggled via .dark on <html>
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces & Backgrounds */
+  --bg: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --bg-canvas: #F1F5F9;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-muted: #F8FAFC;
+  --surface-hover: #F1F5F9;
+
+  /* Borders */
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Typography */
+  --text: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748B;
+  --text-placeholder: #94A3B8;
+
+  /* Brand Primary (Electric Blue) & Accent (Violet) */
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-soft: #EFF6FF;
+  --primary-soft-border: #BFDBFE;
+  --primary-text: #1D4ED8;
+
+  --accent: #7C3AED;
+  --accent-hover: #6D28D9;
+  --accent-soft: #F5F3FF;
+  --accent-soft-border: #DDD6FE;
+  --accent-text: #6D28D9;
+
+  /* Semantic Status Colors (WCAG AA on light & tinted fills) */
+  --success: #16A34A;
+  --success-soft: #F0FDF4;
+  --success-soft-border: #BBF7D0;
+  --success-text: #15803D;
+
+  --warning: #D97706;
+  --warning-soft: #FFFBEB;
+  --warning-soft-border: #FDE68A;
+  --warning-text: #B45309;
+
+  --danger: #DC2626;
+  --danger-hover: #B91C1C;
+  --danger-soft: #FEF2F2;
+  --danger-soft-border: #FECACA;
+  --danger-text: #B91C1C;
+
+  /* Utility Surfaces */
+  --navbar-bg: rgba(255, 255, 255, 0.86);
+  --backdrop: rgba(15, 23, 42, 0.42);
+  --tooltip-bg: #0F172A;
+  --tooltip-text: #F8FAFC;
+  --skeleton: #E2E8F0;
+  --ring-offset: #FFFFFF;
+
+  /* Elevation & Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.07), 0 12px 28px rgba(15, 23, 42, 0.08);
+  --shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.08), 0 20px 44px rgba(15, 23, 42, 0.10);
+  --shadow-device: 0 10px 30px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #0A0E1A;
+  --bg-subtle: #0D1323;
+  --bg-canvas: #070B14;
+  --surface: #101626;
+  --surface-elevated: #151D31;
+  --surface-muted: #0D1323;
+  --surface-hover: #1B253E;
+
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+
+  --text: #F8FAFC;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
+  --text-subtle: #94A3B8;
+  --text-placeholder: #64748B;
+
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --primary-soft: rgba(59, 130, 246, 0.14);
+  --primary-soft-border: rgba(59, 130, 246, 0.32);
+  --primary-text: #93C5FD;
+
+  --accent: #8B5CF6;
+  --accent-hover: #7C3AED;
+  --accent-soft: rgba(139, 92, 246, 0.14);
+  --accent-soft-border: rgba(139, 92, 246, 0.32);
+  --accent-text: #C4B5FD;
+
+  --success: #22C55E;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --success-soft-border: rgba(34, 197, 94, 0.32);
+  --success-text: #86EFAC;
+
+  --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --warning-soft-border: rgba(245, 158, 11, 0.32);
+  --warning-text: #FCD34D;
+
+  --danger: #EF4444;
+  --danger-hover: #DC2626;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-soft-border: rgba(239, 68, 68, 0.32);
+  --danger-text: #FCA5A5;
+
+  --navbar-bg: rgba(10, 14, 26, 0.84);
+  --backdrop: rgba(4, 7, 16, 0.72);
+  --tooltip-bg: #1E293B;
+  --tooltip-text: #F8FAFC;
+  --skeleton: rgba(30, 41, 59, 0.85);
+  --ring-offset: #0A0E1A;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.34), 0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.42), 0 12px 28px rgba(0, 0, 0, 0.32);
+  --shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --shadow-device: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-canvas: var(--bg-canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-fg: var(--text);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+  --color-fg-subtle: var(--text-subtle);
+  --color-fg-placeholder: var(--text-placeholder);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-border: var(--primary-soft-border);
+  --color-primary-text: var(--primary-text);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-border: var(--accent-soft-border);
+  --color-accent-text: var(--accent-text);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-border: var(--success-soft-border);
+  --color-success-text: var(--success-text);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-border: var(--warning-soft-border);
+  --color-warning-text: var(--warning-text);
+
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-border: var(--danger-soft-border);
+  --color-danger-text: var(--danger-text);
+
+  --color-tooltip-bg: var(--tooltip-bg);
+  --color-tooltip-text: var(--tooltip-text);
+  --color-skeleton: var(--skeleton);
+  --color-ring-offset: var(--ring-offset);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-elevated: var(--shadow-elevated);
+  --shadow-device: var(--shadow-device);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Light-first translucent top navigation bar */
+.pf-navbar {
+  background: var(--navbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Subtle glass surface (restrained for light & dark) */
+.pf-glass {
+  background: var(--navbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Blue-to-violet gradient reserved for hero highlights, key CTAs & brand mark */
+.pf-gradient-accent {
+  background-image: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+}
+
+/* Subtle hero radial aura — airy light tint in Light Mode, restrained in Dark Mode */
+.pf-hero-glow {
+  background-image:
+    radial-gradient(65% 55% at 20% 0%, rgba(37, 99, 235, 0.07) 0%, rgba(37, 99, 235, 0) 70%),
+    radial-gradient(55% 50% at 85% 10%, rgba(124, 58, 237, 0.06) 0%, rgba(124, 58, 237, 0) 70%);
+}
+
+.dark .pf-hero-glow {
+  background-image:
+    radial-gradient(65% 55% at 20% 0%, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0) 70%),
+    radial-gradient(55% 50% at 85% 10%, rgba(139, 92, 246, 0.10) 0%, rgba(139, 92, 246, 0) 70%);
+}
+
+.pf-text-balance {
+  text-wrap: balance;
+}
